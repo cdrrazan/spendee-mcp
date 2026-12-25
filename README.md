@@ -175,7 +175,7 @@ Editing, deleting, and transfers between currencies are not supported.
 
 ## Settings
 
-All are optional environment variables.
+All are optional environment variables. [docs/CONFIGURATION.md](docs/CONFIGURATION.md) has every default.
 
 | Variable                            | Meaning                                                                     |
 | ----------------------------------- | --------------------------------------------------------------------------- |
