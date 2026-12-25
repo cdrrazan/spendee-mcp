@@ -14,7 +14,8 @@ made-up ones.
 
 ## Setup
 
-You need Node.js 22 or newer.
+You need Node.js 22.12 or newer, because the test runner does not start on older versions. With nvm, `nvm install`
+picks the version in `.nvmrc`.
 
 ```bash
 npm ci
