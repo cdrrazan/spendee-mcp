@@ -231,6 +231,30 @@ docker run --rm -i -v spendee:/data -e SPENDEE_TIMEZONE=Europe/Prague spendee-mc
 There is no telemetry and no server in between. Your assistant's provider does see what the tools return, and that
 includes your financial data. See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
 
+## Under the hood
+
+| Part           | Built with                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------- |
+| Language       | TypeScript 7 on Node.js 22 or newer                                                         |
+| MCP            | [@modelcontextprotocol/sdk](https://github.com/modelcontextprotocol/typescript-sdk) and Zod |
+| Bundle         | esbuild, into one file without runtime dependencies                                         |
+| Tests and lint | Vitest and Biome                                                                            |
+
+<details>
+<summary>Project structure</summary>
+
+```text
+src/              Terminal client, MCP server and Spendee client
+test/             Tests, with a simulated Spendee
+scripts/          Build, packaging and version sync
+plugin/           Claude Code plugin (plugin/server is generated)
+mcpb/             Claude Desktop bundle
+server.json       MCP Registry entry
+docs/             Architecture, configuration, deployment and publishing
+```
+
+</details>
+
 ## Contributing
 
 Reports from real accounts are the most useful contribution now. See [CONTRIBUTING.md](CONTRIBUTING.md), and
