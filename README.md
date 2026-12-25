@@ -1,18 +1,27 @@
-<p align="center"><img src="docs/icon.svg" width="112" alt=""></p>
-
-<h1 align="center">spendee-mcp</h1>
+<h1 align="center">
+  <img src="docs/images/hero.svg" width="860" alt="spendee-mcp: ask your assistant where the money went, or ask your terminal">
+</h1>
 
 <p align="center">
   Your <a href="https://www.spendee.com">Spendee</a> finances in Claude, in other AI assistants, and in your terminal.
 </p>
 
 <p align="center">
-  <a href="https://github.com/cdrrazan/spendee-mcp/actions/workflows/ci.yml"><img src="https://github.com/cdrrazan/spendee-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+  <a href="https://github.com/cdrrazan/spendee-mcp/actions/workflows/ci.yml"><img src="https://github.com/cdrrazan/spendee-mcp/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4fb892.svg" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/node-22%2B-4fb892.svg" alt="Node.js 22 or newer">
+  <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-server-e9a23b.svg" alt="MCP server"></a>
 </p>
 
-One program that is both an [MCP](https://modelcontextprotocol.io) server and a command-line client. It runs on
-your computer and talks directly to Spendee.
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#sign-in">Sign in</a> ·
+  <a href="#add-it-to-your-assistant">Assistants</a> ·
+  <a href="#in-the-terminal">Terminal</a> ·
+  <a href="#tools-for-assistants">Tools</a> ·
+  <a href="#settings">Settings</a> ·
+  <a href="#privacy-and-security">Privacy</a>
+</p>
 
 > [!IMPORTANT]
 > **Unofficial.** Not affiliated with or endorsed by Spendee. Spendee has no public API, so this project uses the
@@ -22,12 +31,27 @@ your computer and talks directly to Spendee.
 > Run `spendee doctor` first, compare a few numbers with the app, and please
 > [report](https://github.com/cdrrazan/spendee-mcp/issues) what you find.
 
-Ask things like:
+## Ask your assistant
 
-- Where did my money go last month, and how does it compare with the month before?
+<p align="center">
+  <img src="docs/images/assistant.svg" width="760" alt="Example conversation. Question: where did my money go in March? Answer: 1,413.30 EUR spent, with a bar for each category and the change since February. Eating out grew the most, by 51.70 EUR.">
+</p>
+
+More to try:
+
 - Am I on track with my food budget?
 - Which subscriptions do I pay for?
 - Log 4.50 for coffee from my Cash wallet.
+
+## How it works
+
+<p align="center">
+  <img src="docs/images/how-it-works.svg" width="860" alt="An AI assistant over MCP, or you in a terminal, use spendee-mcp on your computer. It talks to Spendee over HTTPS.">
+</p>
+
+One program is both an [MCP](https://modelcontextprotocol.io) server and a command-line client. It runs on your
+computer and talks directly to Spendee, with no server in between. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has
+the details.
 
 ## Install
 
@@ -109,15 +133,9 @@ Any other client works with this configuration, once the package is on npm:
 
 ## In the terminal
 
-```text
-$ spendee summary --by category
-2026-03-01 to 2026-03-15, without transfers
-CATEGORY     EXPENSE        INCOME           NET  COUNT
-Groceries  20.10 EUR                  -20.10 EUR      1
-Coffee      0.20 EUR                   -0.20 EUR      1
-Salary                1,000.00 EUR  1,000.00 EUR      1
-TOTAL      20.30 EUR  1,000.00 EUR    979.70 EUR      3
-```
+<p align="center">
+  <img src="docs/images/terminal.svg" width="760" alt="Terminal: spendee summary prints expense, income and net for each category in March. Then spendee add shows a preview of a coffee, asks before saving, and prints Saved.">
+</p>
 
 | Command                                        | What it does                                     |
 | ---------------------------------------------- | ------------------------------------------------ |

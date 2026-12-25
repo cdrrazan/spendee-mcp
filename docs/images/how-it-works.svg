@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" role="img" aria-label="An AI assistant over MCP, or you in a terminal, use spendee-mcp on your computer, which talks to Spendee over HTTPS">
+<style>text{font-family:ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;white-space:pre}</style>
+<rect x="0" y="0" width="1000" height="360" rx="24" fill="#10312b" />
+<rect x="330" y="34" width="340" height="292" rx="20" fill="#1b463e" stroke="#4fb892" stroke-width="2" stroke-dasharray="7 7"/>
+<text x="500" y="68" font-size="18" fill="#9fb8ae" font-weight="500" text-anchor="middle" xml:space="preserve">Your computer</text>
+<rect x="36" y="84" width="216" height="84" rx="14" fill="#f3efe4" />
+<text x="144.0" y="123.0" font-size="20" fill="#10312b" font-weight="650" text-anchor="middle" xml:space="preserve">AI assistant</text>
+<text x="144.0" y="148.0" font-size="15.5" fill="#10312b" font-weight="400" text-anchor="middle" xml:space="preserve">Claude, Cursor, Codex…</text>
+<rect x="36" y="206" width="216" height="84" rx="14" fill="#f3efe4" />
+<text x="144.0" y="245.0" font-size="20" fill="#10312b" font-weight="650" text-anchor="middle" xml:space="preserve">You</text>
+<text x="144.0" y="270.0" font-size="15.5" fill="#10312b" font-weight="400" text-anchor="middle" xml:space="preserve">in a terminal</text>
+<rect x="748" y="146" width="216" height="84" rx="14" fill="#f3efe4" />
+<text x="856.0" y="185.0" font-size="20" fill="#10312b" font-weight="650" text-anchor="middle" xml:space="preserve">Spendee</text>
+<text x="856.0" y="210.0" font-size="15.5" fill="#10312b" font-weight="400" text-anchor="middle" xml:space="preserve">your account</text>
+<g transform="translate(449 122) scale(0.32)"><path d="M16 4a40 40 0 0 1 40-40h196a28 28 0 0 1 28 28v20H16z" fill="#4fb892"/><rect width="320" height="220" rx="40" fill="#f3efe4"/><path d="M54 68l44 42-44 42" fill="none" stroke="#10312b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M122 154h62" stroke="#10312b" stroke-width="26" stroke-linecap="round"/><path d="M248 74h84v72h-84a36 36 0 0 1 0-72z" fill="#e9a23b"/><circle cx="252" cy="110" r="13" fill="#10312b"/></g>
+<text x="500" y="232" font-size="23" fill="#f3efe4" font-weight="700" text-anchor="middle" xml:space="preserve">spendee-mcp</text>
+<text x="500" y="262" font-size="16" fill="#f3efe4" font-weight="400" text-anchor="middle" xml:space="preserve">read-only for assistants</text>
+<text x="500" y="285" font-size="16" fill="#f3efe4" font-weight="400" text-anchor="middle" xml:space="preserve">until you allow writes</text>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e9a23b"/></marker></defs>
+<path d="M258 126L322 160" stroke="#e9a23b" stroke-width="3" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M258 248L322 214" stroke="#e9a23b" stroke-width="3" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M678 188L740 188" stroke="#e9a23b" stroke-width="3" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="290" y="122" font-size="16" fill="#e9a23b" font-weight="600" text-anchor="middle" xml:space="preserve">MCP</text>
+<text x="288" y="276" font-size="15" fill="#e9a23b" font-weight="600" text-anchor="middle" class="m" xml:space="preserve">spendee</text>
+<text x="709" y="172" font-size="16" fill="#e9a23b" font-weight="600" text-anchor="middle" xml:space="preserve">HTTPS</text>
+</svg>

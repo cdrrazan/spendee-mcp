@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 667" role="img" aria-label="Terminal: a spending summary for March, then recording a coffee after a confirmation">
+<style>text{font-family:ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;white-space:pre}</style>
+<rect x="0" y="0" width="860" height="667" rx="18" fill="#10312b" />
+<path d="M0 46V18A18 18 0 0 1 18 0H842a18 18 0 0 1 18 18V46z" fill="#1b463e"/>
+<circle cx="26" cy="23" r="6.5" fill="#e9a23b"/>
+<circle cx="48" cy="23" r="6.5" fill="#f3efe4"/>
+<circle cx="70" cy="23" r="6.5" fill="#4fb892"/>
+<text x="430" y="29" font-size="15" fill="#9fb8ae" font-weight="400" text-anchor="middle" xml:space="preserve">example data</text>
+<text x="32" y="84" font-size="18" fill="#4fb892" font-weight="600" text-anchor="start" class="m" xml:space="preserve">$ spendee summary --from 2026-03-01 --to 2026-03-31</text>
+<text x="32" y="111" font-size="18" fill="#9fb8ae" font-weight="400" text-anchor="start" class="m" xml:space="preserve">2026-03-01 to 2026-03-31, without transfers</text>
+<text x="32" y="138" font-size="18" fill="#9fb8ae" font-weight="400" text-anchor="start" class="m" xml:space="preserve">CATEGORY         EXPENSE        INCOME           NET  COUNT</text>
+<text x="32" y="165" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">Rent          850.00 EUR                 -850.00 EUR      1</text>
+<text x="32" y="192" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">Groceries     312.40 EUR                 -312.40 EUR      3</text>
+<text x="32" y="219" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">Eating out    148.20 EUR                 -148.20 EUR      2</text>
+<text x="32" y="246" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">Transport      64.00 EUR                  -64.00 EUR      1</text>
+<text x="32" y="273" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">Coffee         38.70 EUR                  -38.70 EUR      1</text>
+<text x="32" y="300" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">Salary                    2,600.00 EUR  2,600.00 EUR      1</text>
+<text x="32" y="327" font-size="18" fill="#e9a23b" font-weight="600" text-anchor="start" class="m" xml:space="preserve">TOTAL       1,413.30 EUR  2,600.00 EUR  1,186.70 EUR      9</text>
+<text x="32" y="381" font-size="18" fill="#4fb892" font-weight="600" text-anchor="start" class="m" xml:space="preserve">$ spendee add 4.50 Coffee &quot;Flat white&quot; -w Cash -d 2026-03-31</text>
+<text x="32" y="408" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  type        expense</text>
+<text x="32" y="435" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  amount      -4.5</text>
+<text x="32" y="462" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  currency    EUR</text>
+<text x="32" y="489" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  wallet      Cash</text>
+<text x="32" y="516" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  category    Coffee</text>
+<text x="32" y="543" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  note        Flat white</text>
+<text x="32" y="570" font-size="18" fill="#f3efe4" font-weight="400" text-anchor="start" class="m" xml:space="preserve">  date        2026-03-31 12:00</text>
+<text x="32" y="597" font-size="18" fill="#e9a23b" font-weight="400" text-anchor="start" class="m" xml:space="preserve">Save this? [y/N] y</text>
+<text x="32" y="624" font-size="18" fill="#4fb892" font-weight="400" text-anchor="start" class="m" xml:space="preserve">Saved.</text>
+</svg>
