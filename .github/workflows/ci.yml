@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check that the committed plugin bundle is current
+        run: |
+          if [ -n "$(git status --porcelain plugin THIRD_PARTY_NOTICES.md)" ]; then
+            echo '::error::Run "npm run build" and commit the changes.'
+            git status --short
+            exit 1
+          fi
+      - run: npm pack --dry-run --ignore-scripts
+      - run: npm run pack:mcpb
+      - run: docker build -t spendee-mcp .
+      - run: docker run --rm spendee-mcp version
