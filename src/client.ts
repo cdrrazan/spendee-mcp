@@ -91,6 +91,8 @@ interface CallOptions {
   write?: boolean;
 }
 
+class SessionRefusedError extends AuthError {}
+
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 200;
 const READ_ATTEMPTS = 3;
@@ -212,15 +214,15 @@ export class SpendeeClient {
   }
 
   private async call(path: string, options: CallOptions = {}): Promise<unknown> {
-    let session = await this.getSession();
-    let response = await this.send(path, session, options);
-    if (response.status === 401) {
-      // The request was refused before it ran, so repeating it once is safe for writes too.
-      if (this.session === session) this.session = undefined;
-      session = await this.getSession();
-      response = await this.send(path, session, options);
+    const session = await this.getSession();
+    try {
+      return await this.parse(path, await this.send(path, session, options));
+    } catch (error) {
+      if (!(error instanceof SessionRefusedError)) throw error;
     }
-    return this.parse(path, response);
+    // The request was refused before it ran, so repeating it once is safe for writes too.
+    if (this.session === session) this.session = undefined;
+    return this.parse(path, await this.send(path, await this.getSession(), options));
   }
 
   private async send(path: string, session: Session | string, options: CallOptions) {
@@ -276,8 +278,13 @@ export class SpendeeClient {
     }
     const error = isObject(data) && isObject(data.error) ? data.error.message : undefined;
     const detail = typeof error === 'string' ? `: ${error.slice(0, 300)}` : '';
-    if (response.status === 401) {
-      throw new AuthError(`Spendee refused the session${detail}. Run "spendee login" again.`);
+    // Older endpoints refuse a session with HTTP 200 and this service name. They give the same
+    // answer for an endpoint that does not exist, so the message has to cover both.
+    const refused = isObject(data) && data.service === 'api.unauthorized';
+    if (response.status === 401 || refused) {
+      throw new SessionRefusedError(
+        `Spendee refused the session for ${path}${detail}. Run "spendee login" again. If that does not help, Spendee may have removed this endpoint: please open an issue.`,
+      );
     }
     if (response.status === 429) throw new SpendeeError('Spendee is rate limiting. Try later.');
     if (!response.ok) {

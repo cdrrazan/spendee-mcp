@@ -62,18 +62,38 @@ describe('sign-in', () => {
     expect(readFileSync(credentialsPath, 'utf8')).not.toContain('password');
   });
 
-  it('signs in again once when a session is refused', async () => {
-    let refusals = 0;
-    const api = backend({
-      override: ({ path }) =>
-        path === 'v1/wallet-get-all' && refusals++ === 0
-          ? Response.json({}, { status: 401 })
-          : undefined,
+  // The second form is what api.spendee.com really sends, recorded in December 2026.
+  const refusals = {
+    'HTTP 401': () => Response.json({}, { status: 401 }),
+    'HTTP 200': () =>
+      Response.json({
+        status: 'ERROR',
+        error: { code: 5, message: 'Not found' },
+        version: 'v1.0',
+        service: 'api.unauthorized',
+        result: null,
+      }),
+  };
+  for (const [name, refuse] of Object.entries(refusals)) {
+    it(`signs in again once when a session is refused with ${name}`, async () => {
+      let count = 0;
+      const api = (limit: number) =>
+        backend({
+          override: ({ path }) =>
+            path === 'v1/wallet-get-all' && count++ < limit ? refuse() : undefined,
+        });
+      const once = api(1);
+      await expect(new SpendeeClient(testConfig(), once.fetch).wallets()).resolves.toHaveLength(5);
+      expect(once.paths().filter((path) => path === 'v1/token')).toHaveLength(2);
+
+      count = 0;
+      const always = api(99);
+      await expect(new SpendeeClient(testConfig(), always.fetch).wallets()).rejects.toThrow(
+        'refused the session',
+      );
+      expect(count).toBe(2);
     });
-    const client = new SpendeeClient(testConfig(), api.fetch);
-    await expect(client.wallets()).resolves.toHaveLength(5);
-    expect(api.paths().filter((path) => path === 'v1/token')).toHaveLength(2);
-  });
+  }
 });
 
 describe('requests', () => {
