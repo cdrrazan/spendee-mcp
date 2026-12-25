@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="A wallet with a terminal prompt">
+  <rect width="512" height="512" rx="112" fill="#10312b"/>
+  <path d="M112 168a40 40 0 0 1 40-40h196a28 28 0 0 1 28 28v20H112z" fill="#4fb892"/>
+  <rect x="96" y="164" width="320" height="220" rx="40" fill="#f3efe4"/>
+  <path d="M150 232l44 42-44 42" fill="none" stroke="#10312b" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M218 318h62" stroke="#10312b" stroke-width="26" stroke-linecap="round"/>
+  <path d="M344 238h84v72h-84a36 36 0 0 1 0-72z" fill="#e9a23b"/>
+  <circle cx="348" cy="274" r="13" fill="#10312b"/>
+</svg>

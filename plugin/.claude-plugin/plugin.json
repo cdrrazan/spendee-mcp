@@ -1,0 +1,49 @@
+{
+  "name": "spendee",
+  "displayName": "Spendee (unofficial)",
+  "version": "0.1.0",
+  "description": "Ask about your Spendee wallets, spending and budgets, and record transactions. Unofficial.",
+  "author": { "name": "Rajan", "email": "github@rajan.dev", "url": "https://github.com/cdrrazan" },
+  "homepage": "https://github.com/cdrrazan/spendee-mcp#readme",
+  "repository": "https://github.com/cdrrazan/spendee-mcp",
+  "supportUrl": "https://github.com/cdrrazan/spendee-mcp/issues",
+  "privacyPolicyUrl": "https://github.com/cdrrazan/spendee-mcp/blob/main/PRIVACY.md",
+  "license": "MIT",
+  "keywords": ["spendee", "personal-finance", "budget", "expenses", "mcp"],
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": ["api.spendee.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com"]
+  },
+  "userConfig": {
+    "email": {
+      "type": "string",
+      "title": "Spendee email",
+      "description": "Leave blank if you signed in with \"spendee login\"",
+      "default": ""
+    },
+    "password": {
+      "type": "string",
+      "title": "Spendee password",
+      "description": "Kept in the secure storage of Claude Code. Leave blank if you signed in with \"spendee login\"",
+      "sensitive": true
+    },
+    "allow_writes": {
+      "type": "boolean",
+      "title": "Allow creating records",
+      "description": "Let Claude add transactions, transfers, categories and wallets",
+      "default": false
+    },
+    "default_wallet": {
+      "type": "string",
+      "title": "Default wallet",
+      "description": "Wallet for new transactions when you do not name one",
+      "default": ""
+    },
+    "timezone": {
+      "type": "string",
+      "title": "Time zone",
+      "description": "IANA name such as Europe/Prague. Leave blank to use the one of this computer",
+      "default": ""
+    }
+  }
+}

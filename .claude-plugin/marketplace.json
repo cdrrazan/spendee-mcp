@@ -1,0 +1,14 @@
+{
+  "name": "spendee-mcp",
+  "description": "Unofficial Spendee plugin for Claude",
+  "owner": { "name": "Rajan", "email": "github@rajan.dev" },
+  "plugins": [
+    {
+      "name": "spendee",
+      "source": "./plugin",
+      "description": "Ask about your Spendee wallets, spending and budgets, and record transactions. Unofficial.",
+      "category": "productivity",
+      "keywords": ["spendee", "personal-finance", "budget", "expenses"]
+    }
+  ]
+}

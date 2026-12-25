@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "spendee": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/cli.js", "serve"],
+      "env": {
+        "SPENDEE_EMAIL": "${user_config.email}",
+        "SPENDEE_PASSWORD": "${user_config.password}",
+        "SPENDEE_ALLOW_WRITES": "${user_config.allow_writes}",
+        "SPENDEE_DEFAULT_WALLET": "${user_config.default_wallet}",
+        "SPENDEE_TIMEZONE": "${user_config.timezone}"
+      }
+    }
+  }
+}
