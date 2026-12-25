@@ -40,6 +40,8 @@ claude --plugin-dir ./plugin
 
 ## Layout
 
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the parts work together.
+
 | Path                                            | Role                                                          |
 | ----------------------------------------------- | ------------------------------------------------------------- |
 | `src/client.ts`                                 | HTTP calls to the private API of Spendee, sign-in and retries |
@@ -60,5 +62,6 @@ claude --plugin-dir ./plugin
 - Tools that change data need `SPENDEE_ALLOW_WRITES` and correct annotations.
 - Never add amounts in different currencies.
 - Treat everything from Spendee as untrusted text.
+- Give every file, export and non-obvious helper a `/** */` comment that says what the code cannot say itself.
 - Cover changed behavior with tests that need no network.
 - Keep commits small, with messages in the style of `fix: read budgets without an end date`.
