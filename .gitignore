@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+*.tgz
+*.mcpb
+.env
+.env.*
+!.env.example
+credentials.json
+coverage/
+.DS_Store
+.claude/settings.local.json

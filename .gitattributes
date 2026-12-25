@@ -1,0 +1,2 @@
+* text=auto eol=lf
+plugin/server/** linguist-generated=true -diff

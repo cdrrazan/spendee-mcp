@@ -1,0 +1,61 @@
+{
+  "name": "spendee-mcp",
+  "version": "0.1.0",
+  "description": "Unofficial MCP server and terminal client for Spendee, the personal finance app",
+  "mcpName": "io.github.cdrrazan/spendee-mcp",
+  "type": "module",
+  "license": "MIT",
+  "author": "Rajan <github@rajan.dev> (https://github.com/cdrrazan)",
+  "homepage": "https://github.com/cdrrazan/spendee-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cdrrazan/spendee-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cdrrazan/spendee-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "spendee",
+    "personal-finance",
+    "budget",
+    "expenses",
+    "claude",
+    "cli"
+  ],
+  "bin": {
+    "spendee-mcp": "dist/cli.js",
+    "spendee": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm run build && npm test && npm run check:versions",
+    "check:versions": "node scripts/versions.mjs --check",
+    "sync:versions": "node scripts/versions.mjs",
+    "pack:mcpb": "node scripts/build-mcpb.mjs",
+    "version": "npm run sync:versions && npm run build && git add -A plugin server.json mcpb .claude-plugin",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}
