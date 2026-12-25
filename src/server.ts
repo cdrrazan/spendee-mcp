@@ -1,3 +1,5 @@
+/** The MCP server: tools, their inputs and the prompt. The work itself is in service.ts. */
+
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
@@ -5,12 +7,16 @@ import { SpendeeError } from './errors.js';
 import { type Draft, GROUPS, type SpendeeService } from './service.js';
 import { VERSION } from './version.js';
 
+/** Input for a calendar day. */
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
+/** Input for the moment of a new record. */
 const when = z
   .string()
   .optional()
   .describe('Local date, YYYY-MM-DD or "YYYY-MM-DD HH:mm". Default: now');
+/** Input that turns a write into a preview. */
 const dryRun = z.boolean().default(false).describe('Check and preview only; nothing is saved');
+/** Inputs that searching and summarizing share. */
 const filters = {
   from: date.optional().describe('First day, inclusive (YYYY-MM-DD)'),
   to: date.optional().describe('Last day, inclusive (YYYY-MM-DD)'),
@@ -22,7 +28,9 @@ const filters = {
   max_amount: z.number().nonnegative().optional().describe('Largest amount, ignoring sign'),
 };
 
+/** Hints for tools that only read. Clients use them to decide when to ask the user. */
 const READ = { readOnlyHint: true, openWorldHint: true };
+/** Hints for tools that add a record. Repeating a call adds another one. */
 const WRITE = {
   readOnlyHint: false,
   destructiveHint: false,
@@ -30,6 +38,7 @@ const WRITE = {
   openWorldHint: true,
 };
 
+/** Runs a tool. Expected errors go to the assistant, and unexpected ones only to the log. */
 async function respond(work: () => Promise<unknown>): Promise<CallToolResult> {
   try {
     return { content: [{ type: 'text', text: JSON.stringify(await work()) }] };
@@ -40,12 +49,14 @@ async function respond(work: () => Promise<unknown>): Promise<CallToolResult> {
   }
 }
 
+/** Finishes a write tool: shows the preview or saves the record. */
 const settle = (draft: Promise<Draft>, preview: boolean) =>
   respond(async () => {
     const { preview: details, commit } = await draft;
     return preview ? { saved: false, dry_run: details } : { saved: true, ...(await commit()) };
   });
 
+/** Creates a server for one connection. The create tools exist only when writes are allowed. */
 export function createServer(service: SpendeeService): McpServer {
   const { allowWrites, timezone } = service.config;
   const server = new McpServer(

@@ -1,8 +1,17 @@
+/**
+ * Client for the private API of the Spendee web app: sign-in, requests, retries and reply formats.
+ *
+ * The endpoints are not documented by Spendee. They come from https://github.com/dionysio/spendee.
+ * Interfaces that start with `Raw` list only the fields that this project reads.
+ */
+
 import { type Config, readCredentials, saveCredentials } from './config.js';
 import { AuthError, SpendeeError } from './errors.js';
 
+/** Identifier of a record. Older records have numbers, and newer ones can have strings. */
 export type Id = number | string;
 
+/** A wallet, as the API returns it. */
 export interface RawWallet {
   id: Id;
   uuid?: string;
@@ -17,6 +26,7 @@ export interface RawWallet {
   bank?: unknown;
 }
 
+/** A category, as the API returns it. The type is `expense` or `income`. */
 export interface RawCategory {
   id: Id;
   name: string;
@@ -25,6 +35,7 @@ export interface RawCategory {
   wallets_settings?: { wallet_id: Id; visible: number | boolean }[];
 }
 
+/** A transaction, as the API returns it. Expenses have a negative amount. */
 export interface RawTransaction {
   id: Id;
   uuid?: string;
@@ -46,11 +57,16 @@ export interface RawTransaction {
   hashtags?: unknown;
 }
 
+/** A repeating transaction, as the API returns it. */
 export interface RawTemplate extends RawTransaction {
   repeat: string;
   end_date?: string | null;
 }
 
+/**
+ * A budget, as the API returns it. The lists of ids matter only when the matching `all_*` flag is
+ * off.
+ */
 export interface RawBudget {
   id: Id;
   name: string;
@@ -68,6 +84,7 @@ export interface RawBudget {
   wallets?: Id[];
 }
 
+/** The signed-in user, as the API returns it. */
 export interface RawProfile {
   id: Id;
   email: string;
@@ -78,12 +95,14 @@ export interface RawProfile {
   premium_expiration?: string | null;
 }
 
+/** A short-lived session in memory. */
 interface Session {
   accessToken: string;
   expiresAt: number;
   deviceUuid?: string;
 }
 
+/** How to send one request. The default is a POST that only reads. */
 interface CallOptions {
   method?: 'GET' | 'POST';
   body?: unknown;
@@ -91,13 +110,19 @@ interface CallOptions {
   write?: boolean;
 }
 
+/** The API did not accept the session. A new one may help. */
 class SessionRefusedError extends AuthError {}
 
+/** Transactions to request at a time. */
 const PAGE_SIZE = 1000;
+/** Upper limit that stops a paging loop which would never end. */
 const MAX_PAGES = 200;
+/** How often a read is tried in total. */
 const READ_ATTEMPTS = 3;
+/** HTTP statuses that are usually gone after a short wait. */
 const RETRYABLE = new Set([429, 502, 503, 504]);
 
+/** Explanations for the error codes of the sign-in service. */
 const AUTH_MESSAGES: Record<string, string> = {
   INVALID_LOGIN_CREDENTIALS: 'Spendee rejected the email or password.',
   INVALID_PASSWORD: 'Spendee rejected the email or password.',
@@ -110,12 +135,19 @@ const AUTH_MESSAGES: Record<string, string> = {
   USER_NOT_FOUND: 'This Spendee account no longer exists.',
 };
 
+/** Shown when there are no credentials at all. */
 export const SIGN_IN_HINT =
   'Not signed in to Spendee. Run "npx spendee-mcp login" in a terminal, or set SPENDEE_EMAIL and SPENDEE_PASSWORD.';
 
+/** Whether a value is a plain JSON object. */
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/**
+ * Returns the list in a reply, which is either the reply itself or under one of the given keys.
+ *
+ * @throws {SpendeeError} When there is no list, which means that the API has changed.
+ */
 export function expectList<T>(value: unknown, what: string, ...keys: string[]): T[] {
   if (Array.isArray(value)) return value as T[];
   if (isObject(value)) {
@@ -150,6 +182,7 @@ export class SpendeeClient {
     return result.refreshToken;
   }
 
+  /** Reads the signed-in user. */
   async profile(): Promise<RawProfile> {
     const profile = await this.call('v1.4/user-get-profile');
     if (!isObject(profile) || profile.id === undefined) {
@@ -158,20 +191,24 @@ export class SpendeeClient {
     return profile as unknown as RawProfile;
   }
 
+  /** Reads all wallets, deleted ones included. */
   async wallets(): Promise<RawWallet[]> {
     return expectList(await this.call('v1/wallet-get-all'), 'wallets', 'wallets');
   }
 
+  /** Reads all categories, deleted ones included. */
   async categories(): Promise<RawCategory[]> {
     const result = await this.call('v1.6/get-all-user-categories', { method: 'GET' });
     return expectList(result, 'categories', 'categories');
   }
 
+  /** Reads all budgets. */
   async budgets(): Promise<RawBudget[]> {
     const result = await this.call('v1.7/get-budgets', { method: 'GET' });
     return expectList(result, 'budgets', 'budgets');
   }
 
+  /** Reads all repeating transactions. */
   async templates(): Promise<RawTemplate[]> {
     const result = await this.call('v1.8/get-transaction-templates', { method: 'GET' });
     return expectList(result, 'recurring transactions', 'templates', 'transaction_templates');
@@ -197,22 +234,27 @@ export class SpendeeClient {
     throw new SpendeeError('This account has more transactions than this client can read.');
   }
 
+  /** Creates an expense or income. The caller sets the sign of the amount. */
   createTransaction(body: Record<string, unknown>) {
     return this.call('v1.5/wallet-create-transaction', { body, write: true });
   }
 
+  /** Creates a transfer between two wallets. */
   createTransfer(body: Record<string, unknown>) {
     return this.call('v1.5/transfer-funds', { body, write: true });
   }
 
+  /** Creates a category. */
   createCategory(body: Record<string, unknown>) {
     return this.call('v1.4/wallet-create-category', { body, write: true });
   }
 
+  /** Creates a wallet. */
   createWallet(body: Record<string, unknown>) {
     return this.call('v1/wallet-create', { body, write: true });
   }
 
+  /** Sends a request and returns its result, with one new sign-in when the session is refused. */
   private async call(path: string, options: CallOptions = {}): Promise<unknown> {
     const session = await this.getSession();
     try {
@@ -225,6 +267,10 @@ export class SpendeeClient {
     return this.parse(path, await this.send(path, await this.getSession(), options));
   }
 
+  /**
+   * Sends a request. Reads are repeated after network errors and busy replies, writes never are.
+   * During sign-in there is only an access token, so that is accepted in place of a session.
+   */
   private async send(path: string, session: Session | string, options: CallOptions) {
     const url = new URL(`${this.config.apiUrl}/${path}`);
     url.searchParams.set('clientVersion', 'master');
@@ -268,6 +314,7 @@ export class SpendeeClient {
     }
   }
 
+  /** Unwraps a reply. Many errors arrive with HTTP 200, so the status alone is not enough. */
   private async parse(path: string, response: Response): Promise<unknown> {
     const text = await response.text().catch(() => '');
     let data: unknown;
@@ -303,6 +350,7 @@ export class SpendeeClient {
     return data;
   }
 
+  /** Returns the current session or starts one. Calls at the same time share one sign-in. */
   private getSession(): Promise<Session> {
     if (this.session && this.session.expiresAt > Date.now()) return Promise.resolve(this.session);
     this.signingIn ??= this.startSession().finally(() => {
@@ -311,6 +359,7 @@ export class SpendeeClient {
     return this.signingIn;
   }
 
+  /** Signs in with a refresh token, and stores the new token when Google replaced it. */
   private async startSession(): Promise<Session> {
     const { refreshToken, stored } = await this.findRefreshToken();
     const token = await this.authRequest(
@@ -350,6 +399,7 @@ export class SpendeeClient {
     return this.session;
   }
 
+  /** Finds credentials: a token variable first, then email and password, then the saved session. */
   private async findRefreshToken() {
     const { email, password, refreshToken, credentialsPath } = this.config;
     if (refreshToken) return { refreshToken };
@@ -362,6 +412,7 @@ export class SpendeeClient {
     return { refreshToken: stored.refreshToken, stored };
   }
 
+  /** Calls one of the Google sign-in services and translates its error codes. */
   private async authRequest(url: string, headers: Record<string, string>, body: string) {
     let response: Response;
     try {
@@ -385,6 +436,7 @@ export class SpendeeClient {
   }
 }
 
+/** A short reason for a failed request. */
 function describe(error: unknown): string {
   if (!(error instanceof Error)) return String(error);
   if (error.name === 'TimeoutError') return 'timed out';

@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+/**
+ * The `spendee` command. It also starts the MCP server, so one file covers both uses.
+ *
+ * Results go to stdout and everything else to stderr, so that output can be piped.
+ */
+
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -27,6 +33,7 @@ import {
 import { clean, money, Prompter, splitArgs, table } from './terminal.js';
 import { VERSION } from './version.js';
 
+/** Text of `spendee help`. */
 const HELP = `spendee ${VERSION}: Spendee in your terminal, and an MCP server for AI assistants (unofficial)
 
 Usage: spendee <command> [options]
@@ -73,6 +80,7 @@ Examples
   spendee summary --by month --from 2026-01-01
 `;
 
+/** All options. They are shared by the commands, and each command reads those it knows. */
 const OPTIONS = {
   from: { type: 'string', short: 'f' },
   to: { type: 'string', short: 't' },
@@ -97,13 +105,17 @@ const OPTIONS = {
   version: { type: 'boolean', short: 'v' },
 } as const;
 
+/** Splits arguments into options and words. Unknown options are errors. */
 const parse = (args: string[]) =>
   parseArgs({ args, options: OPTIONS, allowPositionals: true, strict: true });
 type Values = ReturnType<typeof parse>['values'];
 
+/** Prints a result. */
 const out = (text: string) => void process.stdout.write(`${text}\n`);
+/** Prints a remark, question or error. */
 const note = (text: string) => void process.stderr.write(`${text}\n`);
 
+/** Checks an option that takes one of a few words. */
 function oneOf<T extends string>(value: string | undefined, allowed: readonly T[], option: string) {
   if (value !== undefined && !allowed.includes(value as T)) {
     throw new SpendeeError(`--${option} must be one of: ${allowed.join(', ')}`);
@@ -111,12 +123,14 @@ function oneOf<T extends string>(value: string | undefined, allowed: readonly T[
   return value as T | undefined;
 }
 
+/** Reads a decimal number. */
 function toNumber(value: string | undefined, what: string): number {
   const number = value?.trim() ? Number(value) : Number.NaN;
   if (!Number.isFinite(number)) throw new SpendeeError(`${what} must be a number, such as 12.50.`);
   return number;
 }
 
+/** Reads a whole number within limits. */
 function toInteger(value: string, option: string, min: number, max: number): number {
   const number = toNumber(value, `--${option}`);
   if (!Number.isInteger(number) || number < min || number > max) {
@@ -125,6 +139,7 @@ function toInteger(value: string, option: string, min: number, max: number): num
   return number;
 }
 
+/** Collects the filter options. */
 const filterFrom = (values: Values, kinds: readonly Kind[]): Filter => ({
   from: values.from,
   to: values.to,
@@ -134,6 +149,7 @@ const filterFrom = (values: Values, kinds: readonly Kind[]): Filter => ({
   type: oneOf(values.type, kinds, 'type'),
 });
 
+/** Runs commands. The interactive prompt keeps one instance, and with it the session and cache. */
 class Cli {
   private config = loadConfig();
   private service = this.newService();
@@ -144,6 +160,7 @@ class Cli {
     return new SpendeeService(new SpendeeClient(this.config), this.config);
   }
 
+  /** Runs one command. */
   async run(args: string[]): Promise<void> {
     const { values, positionals } = parse(args);
     const [command, ...rest] = positionals;
@@ -189,16 +206,19 @@ class Cli {
     }
   }
 
+  /** Stops reading from the terminal. */
   close() {
     this.prompter?.close();
     this.prompter = undefined;
   }
 
+  /** Asks a question with the shared prompter. */
   private ask(question: string, options?: { hidden?: boolean }) {
     this.prompter ??= new Prompter();
     return this.prompter.ask(question, options);
   }
 
+  /** Reads commands until the user leaves. An error ends the command, not the prompt. */
   private async shell() {
     if (this.inShell) return;
     this.inShell = true;
@@ -217,6 +237,7 @@ class Cli {
     }
   }
 
+  /** Starts the MCP server over stdio or HTTP. Over stdio, stdout belongs to the protocol. */
   private async serve(values: Values) {
     if (!values.http) {
       const server = createServer(this.service);
@@ -251,6 +272,7 @@ class Cli {
     }
   }
 
+  /** Shows or writes the configuration of an MCP client. */
   private setup(name: string | undefined, values: Values) {
     if (!name) throw new SpendeeError(`Name a client: ${CLIENTS.join(', ')}`);
     const client = oneOf(name, CLIENTS, 'client') as ClientName;
@@ -274,6 +296,7 @@ class Cli {
     if (backup) note(`The previous file is at ${backup}`);
   }
 
+  /** Signs in, and saves the session once it is known to work. */
   private async login(values: Values) {
     note('Your password goes only to the sign-in service that Spendee uses, and is not saved.');
     const email = (values.email ?? (await this.ask('Email: ')))?.trim();
@@ -292,6 +315,7 @@ class Cli {
     }
   }
 
+  /** Shows the settings and tries every kind of read. */
   private async doctor() {
     const { config } = this;
     const source = config.refreshToken
@@ -461,6 +485,7 @@ class Cli {
     );
   }
 
+  /** Shows the preview, asks, and saves. */
   private async save({ preview, commit }: Draft, values: Values) {
     if (!values.yes) {
       for (const [key, value] of Object.entries(preview)) {
@@ -475,10 +500,12 @@ class Cli {
   }
 }
 
+/** Prints a result as JSON. */
 function json(value: unknown) {
   out(JSON.stringify(value, null, 2));
 }
 
+/** The message to show for an error. With DEBUG set, unexpected errors include the stack. */
 function errorText(error: unknown): string {
   if (error instanceof SpendeeError) return clean(error.message);
   if (!(error instanceof Error)) return String(error);

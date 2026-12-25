@@ -1,3 +1,10 @@
+/**
+ * What the MCP tools and the terminal commands do.
+ *
+ * This layer turns names into ids, filters and adds up transactions, and checks every write before
+ * it is sent. It knows nothing about MCP or the terminal.
+ */
+
 import type {
   Id,
   RawCategory,
@@ -10,10 +17,14 @@ import type { Config } from './config.js';
 import { assertDate, periodWindow, today, toLocal, toStored, weekStart } from './dates.js';
 import { SpendeeError } from './errors.js';
 
+/** What a transaction does. Transfers between own wallets are neither expense nor income. */
 export type Kind = 'expense' | 'income' | 'transfer';
+/** Ways to group a summary. */
 export const GROUPS = ['category', 'wallet', 'day', 'week', 'month', 'currency'] as const;
+/** One of {@link GROUPS}. */
 export type Group = (typeof GROUPS)[number];
 
+/** A transaction as shown to people and assistants: local time, names instead of ids. */
 export interface TransactionView {
   id: Id;
   date: string;
@@ -27,6 +38,7 @@ export interface TransactionView {
   pending?: true;
 }
 
+/** Conditions for transactions. All that are set must match. Both dates are inclusive. */
 export interface Filter {
   from?: string;
   to?: string;
@@ -38,6 +50,7 @@ export interface Filter {
   max_amount?: number;
 }
 
+/** Input for an expense or income. The amount is positive, and the category sets the sign. */
 export interface NewTransaction {
   amount: number;
   category: string;
@@ -46,6 +59,7 @@ export interface NewTransaction {
   date?: string;
 }
 
+/** Input for a transfer between two wallets of the same currency. */
 export interface NewTransfer {
   amount: number;
   from_wallet: string;
@@ -60,23 +74,30 @@ export interface Draft {
   commit: () => Promise<Record<string, unknown>>;
 }
 
+/** Active wallets and categories. */
 interface Snapshot {
   wallets: RawWallet[];
   categories: RawCategory[];
 }
 
+/** A transaction in both forms, with its local calendar day. */
 interface Entry {
   raw: RawTransaction;
   view: TransactionView;
   day: string;
 }
 
+/** How long results are reused. One question often needs the same data several times. */
 const CACHE_MS = 60_000;
 
+/** Compares ids, which can be a number in one reply and a string in another. */
 const same = (a: Id | null | undefined, b: Id | null | undefined) => String(a) === String(b);
+/** Removes the noise that adding decimal fractions leaves behind, such as 0.30000000000000004. */
 const round = (value: number) => Math.round((value + Number.EPSILON) * 1e6) / 1e6;
+/** Whether a record is not deleted. */
 const isActive = (item: { status?: string }) => !item.status || item.status === 'active';
 
+/** Decides whether a transaction is an expense, income or transfer. */
 function kindOf(raw: RawTransaction): Kind {
   const regular = !raw.type || raw.type.toUpperCase() === 'REGULAR';
   if (!regular || raw.transfer_type || raw.linked_transaction_id) return 'transfer';
@@ -109,6 +130,7 @@ function pick<T extends { id: Id; name: string; uuid?: string }>(
   );
 }
 
+/** Returns the amount when it is above zero. */
 function positive(amount: number): number {
   if (!Number.isFinite(amount) || amount <= 0) {
     throw new SpendeeError('The amount must be greater than zero. The category sets the sign.');
@@ -116,6 +138,7 @@ function positive(amount: number): number {
   return amount;
 }
 
+/** The operations of this project for one Spendee account. */
 export class SpendeeService {
   private readonly cache = new Map<string, { at: number; value: Promise<unknown> }>();
 
@@ -125,6 +148,7 @@ export class SpendeeService {
     private readonly now = () => new Date(),
   ) {}
 
+  /** The account: name, email, plan and main currency. */
   async profile() {
     const p = await this.client.profile();
     return {
@@ -136,6 +160,7 @@ export class SpendeeService {
     };
   }
 
+  /** Active wallets, in the order of the app. */
   async wallets() {
     const { wallets } = await this.snapshot();
     return wallets.map((w) => ({
@@ -149,6 +174,7 @@ export class SpendeeService {
     }));
   }
 
+  /** Active categories, sorted by type and name. */
   async categories(type?: 'expense' | 'income') {
     const { categories } = await this.snapshot();
     return categories
@@ -157,6 +183,7 @@ export class SpendeeService {
       .sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
   }
 
+  /** Finds transactions, newest first. `next_offset` is present when there are more. */
   async search(filter: Filter = {}, limit = 50, offset = 0) {
     const entries = await this.filtered(filter);
     const page = entries.slice(offset, offset + limit).map((entry) => entry.view);
@@ -226,6 +253,11 @@ export class SpendeeService {
     };
   }
 
+  /**
+   * Active budgets with the amount spent in the current period.
+   *
+   * Only expenses in the currency of the budget count. The number of others is reported.
+   */
   async budgets() {
     const [budgets, entries, { wallets, categories }] = await Promise.all([
       this.client.budgets(),
@@ -269,6 +301,7 @@ export class SpendeeService {
     });
   }
 
+  /** Active repeating transactions. */
   async recurring() {
     const [templates, lookup] = await Promise.all([this.client.templates(), this.lookup()]);
     return templates.filter(isActive).map((template: RawTemplate) => {
@@ -282,6 +315,7 @@ export class SpendeeService {
     });
   }
 
+  /** Checks a new expense or income. */
   async draftTransaction(input: NewTransaction): Promise<Draft> {
     const amount = positive(input.amount);
     const { wallets, categories } = await this.snapshot();
@@ -320,6 +354,7 @@ export class SpendeeService {
     );
   }
 
+  /** Checks a new transfer. Both wallets must be manual and have the same currency. */
   async draftTransfer(input: NewTransfer): Promise<Draft> {
     const amount = positive(input.amount);
     const { wallets } = await this.snapshot();
@@ -361,6 +396,7 @@ export class SpendeeService {
     );
   }
 
+  /** Checks a new category. A name can be used once for each type. */
   async draftCategory(input: {
     name: string;
     type: 'expense' | 'income';
@@ -387,6 +423,7 @@ export class SpendeeService {
     );
   }
 
+  /** Checks a new wallet. The name must be new. */
   async draftWallet(input: {
     name: string;
     currency: string;
@@ -406,6 +443,7 @@ export class SpendeeService {
     return this.draft(body, () => this.client.createWallet({ ...body, order: wallets.length + 1 }));
   }
 
+  /** Pairs a preview with the request that it describes. */
   private draft(preview: Record<string, unknown>, send: () => Promise<unknown>): Draft {
     return {
       preview,
@@ -423,6 +461,7 @@ export class SpendeeService {
     };
   }
 
+  /** The wallet to write to: the named one, the default one, or the only manual one. */
   private targetWallet(wallets: RawWallet[], query?: string, allowBank = false): RawWallet {
     const wanted = query ?? this.config.defaultWallet;
     const manual = wallets.filter((w) => !w.bank);
@@ -439,6 +478,7 @@ export class SpendeeService {
     return wallet;
   }
 
+  /** Refuses wallets that a bank fills in. */
   private assertManual(wallet: RawWallet) {
     if (wallet.bank) {
       throw new SpendeeError(
@@ -447,6 +487,7 @@ export class SpendeeService {
     }
   }
 
+  /** Reuses a recent result. Failures are not kept. */
   private cached<T>(key: string, load: () => Promise<T>): Promise<T> {
     const hit = this.cache.get(key);
     if (hit && this.now().getTime() - hit.at < CACHE_MS) return hit.value as Promise<T>;
@@ -458,6 +499,7 @@ export class SpendeeService {
     return entry.value;
   }
 
+  /** Loads wallets and categories together, because nearly everything needs both. */
   private snapshot(): Promise<Snapshot> {
     return this.cached('snapshot', async () => {
       const [wallets, categories] = await Promise.all([
@@ -471,6 +513,7 @@ export class SpendeeService {
     });
   }
 
+  /** Wallets and categories by id. */
   private async lookup() {
     const { wallets, categories } = await this.snapshot();
     return {
@@ -479,6 +522,7 @@ export class SpendeeService {
     };
   }
 
+  /** Converts a transaction to the form that is shown. */
   private toView(
     raw: RawTransaction,
     lookup: { wallets: Map<string, RawWallet>; categories: Map<string, RawCategory> },
@@ -517,6 +561,7 @@ export class SpendeeService {
     });
   }
 
+  /** Transactions that match a filter, newest first. */
   private async filtered(filter: Filter): Promise<Entry[]> {
     const from = filter.from && assertDate(filter.from);
     const to = filter.to && assertDate(filter.to);

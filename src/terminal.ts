@@ -1,3 +1,5 @@
+/** Terminal output, questions and command-line splitting. */
+
 import { createInterface, type Interface } from 'node:readline';
 import { Writable } from 'node:stream';
 
@@ -7,6 +9,7 @@ export const clean = (value: unknown) =>
     .replace(/[\r\n\t]+/g, ' ')
     .replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '');
 
+/** Formats an amount with the usual number of decimals of its currency. */
 export function money(amount: number, currency: string): string {
   let digits = 2;
   try {
@@ -24,12 +27,14 @@ export function money(amount: number, currency: string): string {
   return `${number} ${currency}`;
 }
 
+/** One column of a {@link table}. */
 export interface Column<T> {
   title: string;
   value: (row: T) => unknown;
   right?: boolean;
 }
 
+/** Lays out rows in aligned columns. */
 export function table<T>(rows: T[], columns: Column<T>[]): string {
   const cells = [
     columns.map((c) => c.title),
@@ -129,6 +134,7 @@ export class Prompter {
     }
   }
 
+  /** Stops reading, which lets the program end. */
   close() {
     this.rl.close();
   }

@@ -1,3 +1,5 @@
+/** Settings from environment variables, and the saved session on disk. */
+
 import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -9,6 +11,7 @@ import { SpendeeError } from './errors.js';
  */
 const FIREBASE_WEB_KEY = 'AIzaSyCCJPDxVNVFEARQ-LxH7q2aZtdQJGGFO84';
 
+/** Settings of one run. See the README for the variable behind each one. */
 export interface Config {
   email?: string;
   password?: string;
@@ -22,11 +25,13 @@ export interface Config {
   credentialsPath: string;
 }
 
+/** Content of `credentials.json`. It never holds the password. */
 export interface StoredCredentials {
   email?: string;
   refreshToken: string;
 }
 
+/** The shape of `process.env`, so that tests can pass their own. */
 type Env = Record<string, string | undefined>;
 
 /** Reads a variable, treating blanks and unexpanded `${...}` templates from MCP hosts as unset. */
@@ -35,6 +40,7 @@ export function readEnv(env: Env, name: string): string | undefined {
   return !value || /^\$\{.*\}$/.test(value) ? undefined : value;
 }
 
+/** The folder for `credentials.json`, following the convention of the platform. */
 function configDir(env: Env): string {
   const explicit = readEnv(env, 'SPENDEE_CONFIG_DIR');
   if (explicit) return explicit;
@@ -45,6 +51,10 @@ function configDir(env: Env): string {
   return join(base, 'spendee-mcp');
 }
 
+/**
+ * Checks the API address. Plain HTTP is allowed only on this computer, because requests carry a
+ * token.
+ */
 function parseApiUrl(raw: string): string {
   if (!URL.canParse(raw)) throw new SpendeeError(`SPENDEE_API_URL is not a valid URL: ${raw}`);
   const url = new URL(raw);
@@ -55,6 +65,11 @@ function parseApiUrl(raw: string): string {
   return url.href.replace(/\/+$/, '');
 }
 
+/**
+ * Reads and checks all settings.
+ *
+ * @throws {SpendeeError} When a value is not usable.
+ */
 export function loadConfig(env: Env = process.env): Config {
   const timezone =
     readEnv(env, 'SPENDEE_TIMEZONE') ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -84,6 +99,11 @@ export function loadConfig(env: Env = process.env): Config {
   };
 }
 
+/**
+ * Reads the saved session, or undefined when there is none.
+ *
+ * @throws {SpendeeError} When the file exists but cannot be used.
+ */
 export function readCredentials(path: string): StoredCredentials | undefined {
   let text: string;
   try {
@@ -101,6 +121,10 @@ export function readCredentials(path: string): StoredCredentials | undefined {
   throw new SpendeeError(`${path} is damaged. Run "spendee login" again.`);
 }
 
+/**
+ * Saves the session so that only the current user can read it. The file is replaced in one step, so
+ * an interrupted write cannot damage it.
+ */
 export function saveCredentials(path: string, credentials: StoredCredentials): void {
   mkdirSync(join(path, '..'), { recursive: true, mode: 0o700 });
   const temporary = `${path}.${process.pid}.tmp`;
@@ -109,6 +133,7 @@ export function saveCredentials(path: string, credentials: StoredCredentials): v
   renameSync(temporary, path);
 }
 
+/** Removes the saved session, if there is one. */
 export function deleteCredentials(path: string): void {
   rmSync(path, { force: true });
 }

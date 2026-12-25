@@ -1,17 +1,23 @@
+/** Adds the server to MCP clients. */
+
 import { copyFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { SpendeeError } from './errors.js';
 
+/** Clients that `spendee setup` knows. */
 export const CLIENTS = ['claude-code', 'claude-desktop', 'cursor', 'vscode', 'codex'] as const;
+/** One of {@link CLIENTS}. */
 export type ClientName = (typeof CLIENTS)[number];
 
+/** How a client starts the server. */
 interface Launch {
   command: string;
   args: string[];
   env?: Record<string, string>;
 }
 
+/** Describes how to start the server: from npm, or from a local file. */
 export function launchConfig(options: { local?: string; allowWrites: boolean }): Launch {
   return {
     ...(options.local
@@ -38,6 +44,7 @@ export function configFile(
   return join(base, 'Claude', 'claude_desktop_config.json');
 }
 
+/** Quotes an argument for a POSIX shell. */
 const quote = (text: string) =>
   /^[\w@%+=:,./-]+$/.test(text) ? text : `'${text.replaceAll("'", `'\\''`)}'`;
 

@@ -1,16 +1,22 @@
+/** MCP over HTTP, for clients that connect by URL. */
+
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { createServer as createHttpServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 
+/** Largest accepted request. */
 const MAX_BODY_BYTES = 1_000_000;
 
+/** Hashes a value, so that secrets of any length can be compared in constant time. */
 const digest = (value: string) => createHash('sha256').update(value).digest();
 
+/** Whether a browser page comes from this computer. */
 const isLoopbackOrigin = (origin: string) =>
   URL.canParse(origin) && ['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin).hostname);
 
+/** Where to listen, and who may connect. */
 export interface HttpOptions {
   host: string;
   port: number;

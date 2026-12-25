@@ -1,17 +1,26 @@
+/**
+ * Time zones, stored timestamps and budget periods.
+ *
+ * Spendee stores timestamps as "YYYY-MM-DD HH:mm:ss" in UTC, next to the local UTC offset.
+ * Everywhere else in this project a date is a local calendar day, written as "YYYY-MM-DD".
+ */
+
 import { SpendeeError } from './errors.js';
 
-/** Spendee stores timestamps as "YYYY-MM-DD HH:mm:ss" in UTC, next to the local UTC offset. */
-
+/** Milliseconds in a day. */
 const DAY_MS = 86_400_000;
 
+/** Pads a number to two digits. */
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** Converts "+hh:mm" to minutes, or undefined when it has another form. */
 function offsetMinutes(offset: string | null | undefined): number | undefined {
   const match = /^([+-])(\d{2}):?(\d{2})$/.exec(offset ?? '');
   if (!match) return undefined;
   return (match[1] === '-' ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3]));
 }
 
+/** Reads a stored timestamp as milliseconds since the epoch. */
 function parseUtc(timestamp: string): number {
   return Date.parse(`${timestamp.slice(0, 19).replace(' ', 'T')}Z`);
 }
@@ -32,10 +41,16 @@ export function toLocal(timestamp: string, offset: string | null | undefined, ti
   return new Date(utc + minutes * 60_000).toISOString().slice(0, 16).replace('T', ' ');
 }
 
+/** The current calendar day in a time zone. */
 export function today(timezone: string, now = new Date()): string {
   return toLocal(now.toISOString(), undefined, timezone).slice(0, 10);
 }
 
+/**
+ * Returns the date when it exists in the calendar.
+ *
+ * @throws {SpendeeError} For another format, or a day such as 30 February.
+ */
 export function assertDate(value: string): string {
   const time = Date.parse(`${value}T00:00:00Z`);
   if (
@@ -48,6 +63,7 @@ export function assertDate(value: string): string {
   return value;
 }
 
+/** Moves a date by a number of days, which can be negative. */
 export function addDays(date: string, days: number): string {
   return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
@@ -84,6 +100,10 @@ export function toStored(input: string | undefined, timezone: string, now = new 
   };
 }
 
+/**
+ * Moves a date by whole months. The day is lowered where the month is too short, so one month after
+ * 31 January is 28 or 29 February.
+ */
 function addMonths(date: string, months: number): string {
   const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
   const index = year * 12 + (month - 1) + months;
