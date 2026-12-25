@@ -100,6 +100,14 @@ describe('spendee command', () => {
     expect((await run(['wallets'], '', blank)).code).toBe(1);
   });
 
+  it('knows its version without carrying the rest of package.json', async () => {
+    const { version } = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    );
+    expect((await run(['version'])).stdout).toBe(`${version}\n`);
+    expect(readFileSync(CLI, 'utf8')).not.toContain('devDependencies');
+  });
+
   it('rejects bad options', async () => {
     for (const args of [['tx', '--nope'], ['tx', '-n', 'x'], ['summary', '--by', 'mood'], ['zz']]) {
       expect(await run(args)).toMatchObject({ code: 1, stdout: '' });
