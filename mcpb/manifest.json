@@ -1,0 +1,66 @@
+{
+  "manifest_version": "0.3",
+  "name": "spendee-mcp",
+  "display_name": "Spendee (unofficial)",
+  "version": "0.1.0",
+  "description": "Ask about your Spendee wallets, spending and budgets, and record transactions.",
+  "long_description": "An unofficial connector for Spendee, the personal finance app. It runs on your computer and talks directly to Spendee. Creating records is off until you allow it.",
+  "author": { "name": "Rajan", "email": "github@rajan.dev", "url": "https://github.com/cdrrazan" },
+  "repository": { "type": "git", "url": "https://github.com/cdrrazan/spendee-mcp" },
+  "homepage": "https://github.com/cdrrazan/spendee-mcp#readme",
+  "documentation": "https://github.com/cdrrazan/spendee-mcp#readme",
+  "support": "https://github.com/cdrrazan/spendee-mcp/issues",
+  "privacy_policies": ["https://github.com/cdrrazan/spendee-mcp/blob/main/PRIVACY.md"],
+  "license": "MIT",
+  "keywords": ["spendee", "personal-finance", "budget", "expenses"],
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server/cli.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/cli.js", "serve"],
+      "env": {
+        "SPENDEE_EMAIL": "${user_config.email}",
+        "SPENDEE_PASSWORD": "${user_config.password}",
+        "SPENDEE_ALLOW_WRITES": "${user_config.allow_writes}",
+        "SPENDEE_DEFAULT_WALLET": "${user_config.default_wallet}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "prompts_generated": true,
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": ">=22" }
+  },
+  "user_config": {
+    "email": {
+      "type": "string",
+      "title": "Spendee email",
+      "description": "The email address of your Spendee account",
+      "required": true
+    },
+    "password": {
+      "type": "string",
+      "title": "Spendee password",
+      "description": "Stored securely by the app on this computer",
+      "sensitive": true,
+      "required": true
+    },
+    "allow_writes": {
+      "type": "boolean",
+      "title": "Allow creating records",
+      "description": "Let the assistant add transactions, transfers, categories and wallets",
+      "default": false,
+      "required": false
+    },
+    "default_wallet": {
+      "type": "string",
+      "title": "Default wallet",
+      "description": "Wallet for new transactions when you do not name one",
+      "default": "",
+      "required": false
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.cdrrazan/spendee-mcp",
+  "title": "Spendee (unofficial)",
+  "description": "Unofficial Spendee server: wallets, spending, budgets and recording transactions.",
+  "repository": { "url": "https://github.com/cdrrazan/spendee-mcp", "source": "github" },
+  "websiteUrl": "https://github.com/cdrrazan/spendee-mcp#readme",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "spendee-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "packageArguments": [{ "type": "positional", "value": "serve" }],
+      "environmentVariables": [
+        {
+          "name": "SPENDEE_EMAIL",
+          "description": "Spendee email. Not needed after \"npx spendee-mcp login\"",
+          "isRequired": false
+        },
+        {
+          "name": "SPENDEE_PASSWORD",
+          "description": "Spendee password. Not needed after \"npx spendee-mcp login\"",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SPENDEE_ALLOW_WRITES",
+          "description": "Set to true to let the assistant create records",
+          "isRequired": false,
+          "format": "boolean",
+          "default": "false"
+        },
+        {
+          "name": "SPENDEE_DEFAULT_WALLET",
+          "description": "Wallet for new transactions when none is named",
+          "isRequired": false
+        },
+        {
+          "name": "SPENDEE_TIMEZONE",
+          "description": "IANA time zone. Default: the one of this computer",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
