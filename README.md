@@ -214,6 +214,8 @@ docker run --rm -it -v spendee:/data spendee-mcp login
 docker run --rm -i -v spendee:/data -e SPENDEE_TIMEZONE=Europe/Prague spendee-mcp
 ```
 
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) covers HTTP in Docker and health checks.
+
 ## Good to know
 
 - **Totals** are separate for each currency and leave out transfers between wallets.
