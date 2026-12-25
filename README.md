@@ -17,7 +17,8 @@ your computer and talks directly to Spendee.
 > [!IMPORTANT]
 > **Unofficial.** Not affiliated with or endorsed by Spendee. Spendee has no public API, so this project uses the
 > private one of its web app, which can change without notice. Version 0.1 is tested against a simulated Spendee
-> built from [recorded replies](https://github.com/dionysio/spendee), **not yet against a live account**.
+> built from [recorded replies](https://github.com/dionysio/spendee), **not yet against a live account**. Those
+> replies are from 2019 to 2021, so newer accounts may differ.
 > Run `spendee doctor` first, compare a few numbers with the app, and please
 > [report](https://github.com/cdrrazan/spendee-mcp/issues) what you find.
 
