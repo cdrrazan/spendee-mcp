@@ -1,5 +1,5 @@
-# Pushing a tag such as v0.1.0 publishes to npm, the MCP Registry and GitHub Releases.
-# It needs one repository secret: NPM_TOKEN. See docs/PUBLISHING.md.
+# Pushing a tag such as v0.1.0 creates a GitHub release. With the repository secret NPM_TOKEN it also
+# publishes to npm and the MCP Registry. See docs/PUBLISHING.md.
 name: Release
 
 on:
@@ -17,6 +17,8 @@ jobs:
       id-token: write # npm provenance and MCP Registry sign-in
     env:
       MCP_PUBLISHER_VERSION: v1.8.28
+      # The MCP Registry entry points to the npm package, so both depend on the token.
+      PUBLISH_PACKAGES: ${{ secrets.NPM_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,6 +33,7 @@ jobs:
       - run: npm run pack:mcpb
 
       - name: Publish to npm
+        if: env.PUBLISH_PACKAGES == 'true'
         run: |
           name="spendee-mcp@${GITHUB_REF_NAME#v}"
           if npm view "$name" version >/dev/null 2>&1; then
@@ -49,7 +52,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: env.PUBLISH_PACKAGES == 'true'
       - name: Download and verify mcp-publisher
+        if: env.PUBLISH_PACKAGES == 'true'
         run: |
           set -euo pipefail
           archive=mcp-publisher_linux_amd64.tar.gz
@@ -63,6 +68,7 @@ jobs:
             "$archive"
           tar xzf "$archive" mcp-publisher
       - name: Wait for npm to serve the new version
+        if: env.PUBLISH_PACKAGES == 'true'
         run: |
           for _ in $(seq 40); do
             npm view "spendee-mcp@${GITHUB_REF_NAME#v}" version && exit 0
@@ -70,4 +76,6 @@ jobs:
           done
           exit 1
       - run: ./mcp-publisher login github-oidc
+        if: env.PUBLISH_PACKAGES == 'true'
       - run: ./mcp-publisher publish --skip-existing
+        if: env.PUBLISH_PACKAGES == 'true'

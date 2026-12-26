@@ -86,7 +86,7 @@ This gives you the `spendee` command. Leave the folder where it is: npm links to
 
 ### From npm
 
-Available once the first release is out:
+Not published on npm yet. Once it is:
 
 ```bash
 npm install --global spendee-mcp
